@@ -2,279 +2,269 @@
 <html lang="ru">
 <head>
   <link rel="icon" href="https://minecraft.mix-servers.com/assets/main/img/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Мониторинг Minecraft-сервера</title>
+  <title>MixMonitoring - Industrial</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: #2b2d31;
-      color: #ffffff;
-      font-family: 'Segoe UI', sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-      padding: 40px 20px;
-    }
-    .card {
-      background: #313338;
-      border-radius: 16px;
-      padding: 24px;
-      width: 100%;
-      max-width: 720px;
-      box-shadow: 0 0 24px rgba(0,0,0,0.2);
-      transition: transform 0.2s ease;
-      font-size: 14px;
-      display: flex;
-      flex-direction: column;
-    }
-    .card:hover { transform: translateY(-2px); }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      flex-wrap: nowrap; /* ❌ запрещаем перенос */
-      gap: 10px;
-    }
-    .header-right {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-shrink: 1; /* ✅ позволяет сжиматься */
-    }
-    .search-input {
-      flex: 1; /* ✅ поле поиска растягивается */
-      min-width: 120px; /* чтобы не исчезало */
+    :root {
+      --bg: #0f1012;
+      --card-bg: #1e1f22;
+      --accent-orange: #ffb800;
+      --text-gray: #949ba4;
+      --border: rgba(255, 255, 255, 0.05);
+      
+      /* Основные цвета групп */
+      --danger: #ed4245;
+      --vip: #ffaa00;
+      --accent-blue: #5865f2;
+      
+      /* Прозрачные фоны для заливки карточек групп */
+      --danger-bg: rgba(237, 66, 69, 0.15);
+      --vip-bg: rgba(255, 170, 0, 0.1);
+      --accent-blue-bg: rgba(88, 101, 242, 0.1);
     }
 
-    .header-left { display: flex; align-items: center; gap: 12px; }
-    h1 { font-size: 20px; color: #ffffff; }
-    .status-badge {
-      padding: 6px 14px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
-      background-color: #2f9b2a;
-      color: #fff;
-      white-space: nowrap;
-    }
-    .status-offline { background-color: #ed4245; }
-    .search-input {
-      background: #232428;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background-color: var(--bg);
+      background: radial-gradient(circle at top right, #1e1f22, #0f1012);
       color: #ffffff;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 40px;
       width: 100%;
-      max-width: 250px;
+      max-width: 850px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
     }
-    .nav-button {
-      background: #4752c4;
-      color: #fff;
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      transition: background 0.3s ease;
-      white-space: nowrap;
+
+    .logo-container { text-align: center; margin-bottom: 30px; }
+    .logo-img { max-width: 280px; height: auto; }
+
+    .header-row { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
     }
-    .nav-button:hover { background: #5865f2; }
+    h1 { font-size: 32px; font-weight: 800; color: var(--accent-orange); letter-spacing: -1px; }
+
+    .search-input {
+      background: #0f1012; border: 1px solid #2b2d31; color: #fff;
+      padding: 10px 16px; border-radius: 12px; width: 220px; outline: none;
+      transition: 0.3s;
+    }
+    .search-input:focus { border-color: var(--accent-orange); }
+
+    /* Статистика */
     #online-stats {
-      color: #b0b3b8;
-      font-size: 14px;
-      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 15px;
       text-align: center;
     }
-    .progress {
-      background: #232428;
-      border-radius: 8px;
-      height: 10px;
-      overflow: hidden;
-      margin: 12px 0 24px;
+    .stat-box {
+      background: rgba(0,0,0,0.15);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
-    .progress-fill {
-      background-color: #2f9b2a;
-      height: 100%;
-      width: 0%;
+    .stat-box span { display: block; font-size: 11px; color: var(--text-gray); text-transform: uppercase; margin-bottom: 4px; }
+    .stat-box strong { font-size: 16px; color: #fff; }
+
+    /* Полоска онлайна */
+    .status-panel {
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 30px;
+    }
+    .status-text { font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    
+    /* 2. Пульсирующая иконка статуса */
+    .dot { 
+      width: 8px; height: 8px; 
+      background: #43b581; 
+      border-radius: 50%; 
+      box-shadow: 0 0 8px #43b581;
+      animation: pulseStatus 2s infinite; /* Пульсация */
+    }
+    .status-offline .dot { background: var(--danger); box-shadow: none; animation: none; }
+    
+    @keyframes pulseStatus {
+      0% { opacity: 1; }
+      50% { opacity: 0.4; }
+      100% { opacity: 1; }
+    }
+
+    .progress-bg { background: #2b2d31; height: 6px; border-radius: 10px; overflow: hidden; }
+    .progress-fill { 
+      height: 100%; width: 0%; background: var(--accent-orange); 
+      box-shadow: 0 0 10px rgba(255, 184, 0, 0.2);
       transition: width 0.4s ease;
     }
-    .players {
+
+    /* Сетка игроков */
+    .player-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
       gap: 12px;
+      margin-bottom: 40px;
     }
-    .player {
-      display: flex;
-      align-items: center;
+    .player-card {
       background: #1e1f22;
-      padding: 8px 12px;
-      border-radius: 8px;
-      transition: background 0.2s;
-      border: 2px solid transparent;
-      cursor: pointer;
-    }
-    .player:hover { background: #2b2d31; }
-    .player.moderator { border-color: #ed4245; }
-    .player.vip { border-color: #ffaa00; }
-    .player.admin { border-color: #5865f2; }
-    .player .head {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      margin-right: 10px;
-      flex-shrink: 0;
-    }
-    .player span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 14px;
-    }
-    .refresh-button {
-      display: flex;
-      justify-content: center; /* центр по горизонтали */
-      margin-top: 30px;
-    }
-
-    .refresh-button button {
-      background: #5865f2;
-      border: none;
-      color: white;
-      padding: 10px 20px;
-      font-size: 14px;
-      font-weight: 500;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.3s ease;
+      padding: 10px 14px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
+      gap: 10px;
+      transition: all 0.2s;
+      cursor: pointer;
+      /* 3. Серые границы по умолчанию */
+      border: 1px solid var(--border); 
     }
-    .refresh-button button:hover { background-color: #4752c4; }
-    .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid #fff;
-      border-top: 2px solid transparent;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-    }
-    @keyframes spin {
-      100% { transform: rotate(360deg); }
-    }
-    .timestamp {
-      margin-top: 12px;
-      font-size: 12px;
-      color: #b0b3b8;
-      text-align: center;
-    }
-    .logo-container { display: flex; justify-content: center; margin-bottom: 24px; }
-    .logo { max-width: 100%; height: auto; }
-    .last-wipe {
-      margin-top: 10px;
-      font-size: 14px;
-      color: #b0b3b8;
-      text-align: center;
-    }
-    /* 📱 Адаптивность */
-    @media(max-width: 768px) {
-      .header {
-        flex-direction: column;
-        align-items: center; /* центрируем содержимое */
-        gap: 12px;
-      }
-      .header-left {
-        justify-content: center;
-      }
-      .header-right {
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        gap: 10px;
-      }
-      .search-input {
-        flex: 1; /* растягиваем на всю ширину */
-      }
-      .nav-button {
-        flex-shrink: 0; /* кнопка фиксированного размера */
-      }
-    }
+    .player-card:hover { transform: translateY(-2px); background: #2b2d31; border-color: rgba(255,255,255,0.1); }
+    
+    /* 1. Полное заполнение цветом групп */
+    .player-card.moderator { border-color: var(--danger); background-color: var(--danger-bg); }
+    .player-card.moderator:hover { background-color: rgba(237, 66, 69, 0.25); }
 
+    .player-card.vip { border-color: var(--vip); background-color: var(--vip-bg); }
+    .player-card.vip:hover { background-color: rgba(255, 170, 0, 0.2); }
+
+    .player-card.admin { border-color: var(--accent-blue); background-color: var(--accent-blue-bg); }
+    .player-card.admin:hover { background-color: rgba(88, 101, 242, 0.2); }
+
+    .player-head { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+    .player-name { font-size: 14px; font-weight: 600; color: #efeff1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Описание */
+    .description-box {
+      background: rgba(255,255,255,0.02);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      margin-bottom: 30px;
+    }
+    .description-box p { font-size: 13px; color: #b0b3b8; line-height: 1.6; }
+
+    /* Футер */
+    .footer-area { text-align: center; }
+    .btn-refresh {
+      background: #5865f2; border: none; color: white; padding: 12px 30px; 
+      border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: 0.3s; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-refresh:hover { background: #4752c4; }
+    .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .nav-link { color: var(--accent-blue); text-decoration: none; font-size: 13px; font-weight: 600; margin-left: 15px; }
+
+    .meta-info { font-size: 11px; color: var(--text-gray); line-height: 2; margin-top: 10px; }
+
+    .spinner { width: 14px; height: 14px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div class="card" id="main-card">
-    <div class="logo-container">
-      <img src="logo.png" alt="Логотип сервера" class="logo" />
-    </div>
-    <div class="header">
-      <div class="header-left">
-        <h1>Industrial</h1>
-        <div id="status-indicator" class="status-badge">ONLINE</div>
-      </div>
-      <div class="header-right">
-        <input type="text" class="search-input" placeholder="Введите ник" id="searchInput" />
-        <a href="https://egzotik.github.io/mixcraft/" class="nav-button">Калькулятор крафтов</a>
-      </div>
-    </div>
 
-
-    <div id="online-stats">
-      <span>Текущий онлайн: <strong id="current-online">0</strong></span> &nbsp;|&nbsp;
-      <span>Пик сегодня: <strong id="peak-today">0</strong></span> &nbsp;|&nbsp;
-      <span>Пик вчера: <strong id="peak-yesterday">0</strong></span>
-    </div>
-    <div class="progress"><div class="progress-fill" id="progress-bar"></div></div>
-
-    <div class="players" id="online-list"><div class="player">Загрузка…</div></div>
-
-    <div class="refresh-button">
-      <button id="refresh-btn"><span>Обновить</span></button>
-    </div>
-    <div class="timestamp" id="last-updated"></div>
-    <div class="last-wipe" id="last-wipe">Дата последнего вайпа: Неизвестно</div>
+<div class="card">
+  <div class="logo-container">
+    <img src="logo.png" alt="Logo" class="logo-img">
   </div>
 
-  <script>
+  <div class="header-row">
+    <h1>Industrial</h1>
+    <input type="text" class="search-input" placeholder="Введите ник" id="searchInput">
+  </div>
+
+  <div id="online-stats">
+    <div class="stat-box"><span>Онлайн</span><strong id="current-online">0</strong></div>
+    <div class="stat-box"><span>Пик сегодня</span><strong id="peak-today">0</strong></div>
+    <div class="stat-box"><span>Вчера</span><strong id="peak-yesterday">0</strong></div>
+  </div>
+
+  <div class="status-panel" id="status-box">
+    <div class="status-text">
+      <div class="dot"></div>
+      <span id="status-label">Загрузка...</span>
+    </div>
+    <div class="progress-bg">
+      <div class="progress-fill" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <div class="player-grid" id="online-list"></div>
+
+  <div class="description-box">
+    <p>
+      Мир инженерии и автоматизации. Строй заводы, соревнуйся в создании квантовых и солнечных панелей. 
+      Классический индустриальный Minecraft в чистом виде.
+    </p>
+  </div>
+
+  <div class="footer-area">
+    <button class="btn-refresh" id="refresh-btn"><span>Обновить</span></button>
+    <a href="https://egzotik.github.io/mixcraft/" class="nav-link">Калькулятор крафтов</a>
+    
+    <div class="meta-info">
+      <div id="last-updated"></div>
+      <div id="last-wipe">Дата последнего вайпа: Неизвестно</div>
+    </div>
+  </div>
+</div>
+
+<script>
     const DEFAULT_HEAD = 'steve.png';
     const API_URL = 'https://mcstatus-api-iena.onrender.com/api/status';
     const PEAK_API = 'https://mcstatus-api-iena.onrender.com/api/peak';
+
+    // Массивы групп
     const MODERATORS = ["fun_", "__DeD__", "Ferme_2015", "Grayson", "MorTic", "Zrefer", "HOOG"];
     const VIPS = ["Egzotik"];
     const ADMINS = ["C4acTJluBa9l", "BUDGET", "samsa_samsa"];
 
     const refreshBtn = document.getElementById('refresh-btn');
-    const refreshText = refreshBtn.querySelector('span');
 
     function setLoading(isLoading) {
+      const span = refreshBtn.querySelector('span');
       if (isLoading) {
-        refreshText.textContent = "Загрузка";
+        span.textContent = "Загрузка";
         const spinner = document.createElement("div");
         spinner.className = "spinner";
         refreshBtn.appendChild(spinner);
         refreshBtn.disabled = true;
       } else {
-        refreshText.textContent = "Обновить";
+        span.textContent = "Обновить";
         const spinner = refreshBtn.querySelector(".spinner");
         if (spinner) spinner.remove();
         refreshBtn.disabled = false;
       }
     }
 
-    function renderPlayerHead(name, canvas, fallback = DEFAULT_HEAD) {
+    function renderPlayerHead(name, canvas) {
       const ctx = canvas.getContext('2d');
       ctx.imageSmoothingEnabled = false;
 
       function draw(img) {
         const s = img.width / 64;
         ctx.clearRect(0, 0, 32, 32);
-        ctx.drawImage(img, 8*s,8*s,8*s,8*s, 0,0,32,32);
-        ctx.drawImage(img,40*s,8*s,8*s,8*s, 0,0,32,32);
+        ctx.drawImage(img, 8*s, 8*s, 8*s, 8*s, 0, 0, 32, 32);
+        ctx.drawImage(img, 40*s, 8*s, 8*s, 8*s, 0, 0, 32, 32);
       }
 
       const img = new Image();
@@ -283,91 +273,82 @@
       img.onload = () => draw(img);
       img.onerror = () => {
         const stub = new Image();
-        stub.src = fallback;
+        stub.src = DEFAULT_HEAD;
         stub.onload = () => draw(stub);
       };
     }
 
-    function goToProfile(playerName) {
-      if (playerName) window.location.href = `profile.html?player=${encodeURIComponent(playerName)}`;
-    }
-
-    document.getElementById('searchInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        const val = e.target.value.trim();
-        if (val) goToProfile(val);
-      }
-    });
-
-    async function fetchPeak() {
+    async function fetchData() {
+      setLoading(true);
       try {
-        const res = await fetch(PEAK_API);
-        const data = await res.json();
-        document.getElementById('peak-today').textContent = data.today || 0;
-        document.getElementById('peak-yesterday').textContent = data.yesterday || 0;
-      } catch (err) { console.error('Ошибка peak:', err); }
-    }
+        // Запрос пиков
+        const peakRes = await fetch(PEAK_API);
+        const peakData = await peakRes.json();
+        document.getElementById('peak-today').textContent = peakData.today || 0;
+        document.getElementById('peak-yesterday').textContent = peakData.yesterday || 0;
 
-    async function fetchStatus() {
-      try {
+        // Запрос статуса
         const res = await fetch(API_URL);
         const data = await res.json();
+        
         const online = data.status === "online";
         const count = data.players?.online || 0;
-        const max = data.players?.max || 0;
+        const max = data.players?.max || 100;
 
         document.getElementById('current-online').textContent = count;
-        const statusEl = document.getElementById('status-indicator');
-        statusEl.textContent = online ? 'ONLINE' : 'OFFLINE';
-        statusEl.className = 'status-badge ' + (online ? '' : 'status-offline');
-        document.getElementById('progress-bar').style.width = max ? `${(count/max)*100}%` : '0%';
+        document.getElementById('status-label').textContent = `${count} / ${max} игроков онлайн`;
+        document.getElementById('status-box').className = 'status-panel' + (online ? '' : ' status-offline');
+        document.getElementById('progress-bar').style.width = `${(count/max)*100}%`;
 
         const list = document.getElementById('online-list');
         const players = data.players?.list || [];
-        list.innerHTML = players.length ? '' : '<div class="player">Нет игроков онлайн</div>';
+        list.innerHTML = players.length ? '' : '<div style="grid-column:1/-1; text-align:center; color:var(--text-gray)">Пусто :(</div>';
 
         players.forEach(name => {
           const div = document.createElement('div');
-          div.className = 'player';
+          div.className = 'player-card';
+          
+          // Применяем классы групп
           if (MODERATORS.includes(name)) div.classList.add('moderator');
           if (VIPS.includes(name)) div.classList.add('vip');
           if (ADMINS.includes(name)) div.classList.add('admin');
 
           const canvas = document.createElement('canvas');
           canvas.width = canvas.height = 32;
-          canvas.className = 'head';
+          canvas.className = 'player-head';
           renderPlayerHead(name, canvas);
 
           const label = document.createElement('span');
+          label.className = 'player-name';
           label.textContent = name;
 
           div.append(canvas, label);
-          div.onclick = () => goToProfile(name);
+          div.onclick = () => window.location.href = `profile.html?player=${name}`;
           list.append(div);
         });
 
         const motd = data.motd || "";
-        const lastWipe = motd.includes('wipe') ? motd.split(' ')[1] : 'Неизвестно';
-        document.getElementById('last-wipe').textContent = `Дата последнего вайпа: ${lastWipe}`;
+        const wipeMatch = motd.match(/\d{2}\.\d{2}\.\d{4}/);
+        document.getElementById('last-wipe').textContent = `Дата последнего вайпа: ${wipeMatch ? wipeMatch[0] : 'Неизвестно'}`;
+        document.getElementById('last-updated').textContent = `Последнее обновление: ${new Date().toLocaleTimeString()}`;
 
-        document.getElementById('last-updated').textContent =
-          `Последнее обновление: ${new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})}`;
-      } catch (err) { console.error('Ошибка status:', err); }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
     }
 
-    async function refreshAll() {
-      setLoading(true);
-      await Promise.all([fetchStatus(), fetchPeak()]);
-      setLoading(false);
-    }
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const val = e.target.value.trim();
+        if (val) window.location.href = `profile.html?player=${encodeURIComponent(val)}`;
+      }
+    });
 
-    refreshBtn.addEventListener("click", refreshAll);
-    refreshAll();
-    setInterval(refreshAll, 60000);
-  </script>
+    refreshBtn.addEventListener('click', fetchData);
+    fetchData();
+    setInterval(fetchData, 60000);
+</script>
 </body>
 </html>
-
-
-
-
