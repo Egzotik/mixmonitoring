@@ -373,7 +373,8 @@
     html { background:var(--paper); }
     body { color:var(--ink); padding:0; background:var(--paper); }
     body::before, body::after, #particles { display:none; }
-    .card { max-width:1100px; min-height:100vh; padding:56px clamp(22px,6vw,86px) 64px; border:0; border-radius:0; background:var(--paper); box-shadow:none; }
+    .card { max-width:1100px; min-height:100vh; padding:56px clamp(22px,6vw,86px) 64px; border:0; border-radius:0; background:var(--paper); box-shadow:none; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:24px; align-content:start; }
+    .main-title,.online-bar,.stats-row,.section-heading,.player-grid,.about-heading,.description-box,.bottom-section { grid-column:1 / -1; width:100%; }
     .main-title { display:block; margin-bottom:48px; border-bottom:1px solid var(--line); padding-bottom:30px; }
     .main-title::after { display:none; }
     .brand-mark { color:var(--green); font-size:12px; font-weight:800; letter-spacing:2px; margin-bottom:20px; }
@@ -388,13 +389,13 @@
     .dot { width:8px; height:8px; background:var(--green); box-shadow:none; animation:none; }
     .progress-container { height:4px; background:#dddcd6; }
     .progress-fill { background:var(--green); box-shadow:none; }
-    .stats-row { justify-content:stretch; gap:0; margin:0 0 48px; border-bottom:1px solid var(--line); }
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); justify-content:stretch; gap:0; margin:0 0 48px; border-bottom:1px solid var(--line); }
     .stat-item { flex:1; text-align:left; min-width:0; padding:22px 24px 24px 0; border:0; border-radius:0; background:none; }
     .stat-item + .stat-item { border-left:1px solid var(--line); padding-left:24px; }
     .stat-label { color:var(--muted); font-size:10px; letter-spacing:1.5px; }
     .stat-value { color:var(--ink); font-size:28px; font-weight:600; }
     .stat-value.wipe { color:var(--amber); }
-    .player-grid { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:0; margin-bottom:46px; border-top:1px solid var(--line); }
+    .player-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 24px; margin-bottom:46px; border-top:1px solid var(--line); }
     .player-card { padding:15px 10px 15px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; }
     .player-card:hover { background:#ebe8e0; box-shadow:none; transform:none; }
     .player-card.moderator,.player-card.vip,.player-card.admin { background:none; border-color:var(--line); }
@@ -409,6 +410,8 @@
     .modal { background:rgba(23,32,31,.3); backdrop-filter:blur(4px); }
     .modal-content { border-radius:4px; background:var(--paper); border:1px solid var(--line); box-shadow:0 24px 60px rgba(23,32,31,.18); }
     .modal h2 { color:var(--ink); }
+    @media (max-width:760px) { .card { column-gap:16px; } .player-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 16px; } }
+    @media (max-width:600px) { .player-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; } }
     body, html, .card, .stat-item, .player-card, .description-box, .search-input, .modal-content, .theme-toggle { transition:background-color .55s ease,color .55s ease,border-color .55s ease; }
     body.dark-theme, html.dark-theme { --paper:#171b1b; --ink:#f1eee5; --muted:#9ba39d; --line:#343c39; --green:#77b7a0; --amber:#e3a34d; background:var(--paper); }
     body.dark-theme .card { background:var(--paper); }
@@ -646,18 +649,26 @@ function showProfile(name) {
 const API_STATUS = 'https://mcstatus-api-iena.onrender.com/api/status';
 const API_PEAK = 'https://mcstatus-api-iena.onrender.com/api/peak';
 const refreshBtn = document.getElementById('refresh-btn');
+const skinCache = new Map();
+function loadSkin(name, onReady) {
+  if (skinCache.has(name)) { onReady(skinCache.get(name)); return; }
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => { skinCache.set(name, img); onReady(img); };
+  img.onerror = () => onReady(null);
+  img.src = `https://files.mix-servers.com/web/skins/${name}.png`;
+}
 
 async function fetchData() {
   refreshBtn.textContent = "Загрузка...";
   refreshBtn.disabled = true;
 
   try {
-    const peakRes = await fetch(API_PEAK);
+    const [peakRes, res] = await Promise.all([fetch(API_PEAK), fetch(API_STATUS)]);
     const peakData = await peakRes.json();
     document.getElementById('peak-today').textContent = peakData.today || 0;
     document.getElementById('peak-yesterday').textContent = peakData.yesterday || 0;
 
-    const res = await fetch(API_STATUS);
     const data = await res.json();
 
     const count = data.players?.online || 0;
@@ -687,14 +698,10 @@ async function fetchData() {
 
       const canv = div.querySelector('canvas');
       const cctx = canv.getContext('2d');
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = `https://files.mix-servers.com/web/skins/${name}.png`;
-      img.onload = () => drawHead(img, cctx, 38);
-      img.onerror = () => {
-        const stub = new Image(); stub.src = 'steve.png';
-        stub.onload = () => drawHead(stub, cctx, 38);
-      };
+      loadSkin(name, img => {
+        if (img) drawHead(img, cctx, 38);
+        else { const stub = new Image(); stub.src = 'steve.png'; stub.onload = () => drawHead(stub, cctx, 38); }
+      });
 
       div.onclick = () => showProfile(name);
       list.appendChild(div);
