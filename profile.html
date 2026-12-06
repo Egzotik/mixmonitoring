@@ -151,11 +151,6 @@
     .last-left { color:#6d7773; background:none; border:0; border-top:1px solid #d8d6cf; border-radius:0; padding:18px 0 0; text-align:center; }
     .back-button { background:#24594c; border-radius:3px; box-shadow:none; }
     .back-button:hover { background:#193f35; }
-    body.dark-theme { background:#171b1b; color:#f1eee5; }
-    body.dark-theme .profile-card { background:#171b1b; border-color:#343c39; box-shadow:0 24px 60px rgba(0,0,0,.35); }
-    body.dark-theme h2 { color:#f1eee5; }
-    body.dark-theme .last-left { color:#9ba39d; border-color:#343c39; }
-    body.dark-theme .back-button { background:#77b7a0; color:#14201c; }
   </style>
 </head>
 <body>
@@ -175,7 +170,6 @@
   </div>
 
   <script>
-    if (localStorage.getItem('mixmonitoring-theme') === 'dark') document.body.classList.add('dark-theme');
     const DEFAULT_HEAD = 'steve.png';
     const MODERATORS = ["fun_", "__DeD__", "Ferme_2015", "Grayson", "MorTic", "Zrefer", "HOOG"];
     const VIPS = ["Egzotik"];
